@@ -2,7 +2,7 @@
   "id": "journal-desk",
   "name": "周期笔记台",
   "nameEn": "Journal Desk",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "apiVersion": 1,
   "description": "把「日记」从孤零零的今天,扩成一条可前后走的时间轴:日 / 周 / 月 / 季 / 年五种周期笔记各有自己的路径格式与模板,命令面板一键去「今天 / 本周 / 本月」,「上一篇 / 下一篇」按当前打开的那篇的周期前后跳一格,状态栏一眼看出今天写了没,再加一张只回答「这天有没有日记」的月历。数据流向:周期笔记就是你自己笔记库里的普通 Markdown 文件(默认 Journal/…,路径完全由五条设置决定),可被双链引用、被全局搜索命中、被你随手改名搬家;插件不写工作文件夹、不存任何隐藏缓存文件、不联网、不调用任何 AI —— 「哪天写了」每次都从笔记路径现算。目标文件已经存在时一律直接打开,一个字节都不写。",
   "descriptionEn": "Turns the daily note from a single isolated day into a timeline you can walk. Five periodic note kinds — daily, weekly, monthly, quarterly and yearly — each with its own path format and template. Jump to Today / This Week / This Month from the command palette; Previous / Next steps one slot at a time in whatever period the note you are reading belongs to. A status-bar item tells you at a glance whether today is written, and a month calendar answers exactly one question: did I journal that day? Where the data goes: periodic notes are ordinary Markdown files in your own vault (Journal/… by default, entirely determined by five settings), so they can be wiki-linked, searched and moved around freely. The plugin writes nothing to a work folder, keeps no hidden cache file, makes no network calls and uses no AI — the calendar marks are recomputed from note paths every time. If the target file already exists it is simply opened, never written to.",

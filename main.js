@@ -35,6 +35,7 @@ const MSG = {
     todayPath: '今天:{path}',
     countThisMonth: '本月 {n} 天有日记',
     noMarks: '日历标记不可用',
+    writtenDay: '已有日记',
     noVaultEnum: '当前环境枚举不到笔记,日历不显示标记(格子照常可点、可建、可开)',
     // 周期名
     pDay: '日', pWeek: '周', pMonth: '月', pQuarter: '季', pYear: '年',
@@ -91,6 +92,7 @@ const MSG = {
     todayPath: 'Today: {path}',
     countThisMonth: '{n} day(s) with a journal this month',
     noMarks: 'Calendar marks unavailable',
+    writtenDay: 'journal exists',
     noVaultEnum: 'This host cannot enumerate notes, so no marks are shown (cells still open and create)',
     pDay: 'daily', pWeek: 'weekly', pMonth: 'monthly', pQuarter: 'quarterly', pYear: 'yearly',
     cmdOpen: 'Journal Desk: Open',
@@ -817,7 +819,8 @@ function createCalendar(host) {
   function button(label, title, cls, onClick) {
     const b = mk('button', 'jd-btn' + (cls ? ' ' + cls : ''), label)
     b.setAttribute('type', 'button')
-    if (title) b.setAttribute('title', title)
+    if (title) { b.setAttribute('title', title); b.setAttribute('aria-label', title) }
+    else b.setAttribute('aria-label', label)
     b.addEventListener('click', onClick)
     return b
   }
@@ -832,7 +835,12 @@ function createCalendar(host) {
     const top = mk('div', 'jd-top')
     const nav = mk('div', 'jd-nav')
     nav.appendChild(button('◀', t('prevMonth'), null, () => { cursor = shiftMonth(cursor, -1); render() }))
-    nav.appendChild(mk('div', 'jd-month', monthLabelOf(cursor)))
+    const month = mk('div', 'jd-month', monthLabelOf(cursor))
+    month.setAttribute('role', 'heading')
+    month.setAttribute('aria-level', '2')
+    month.setAttribute('aria-live', 'polite')
+    month.setAttribute('aria-atomic', 'true')
+    nav.appendChild(month)
     nav.appendChild(button('▶', t('nextMonth'), null, () => { cursor = shiftMonth(cursor, 1); render() }))
     nav.appendChild(button(t('today'), t('today'), 'on', () => {
       cursor = todayKey().slice(0, 7)
@@ -855,10 +863,18 @@ function createCalendar(host) {
     wrap.appendChild(mk('div', 'jd-path', t('todayPath', { path: resolvePath(patternOf('day'), 'day', todayKey()) })))
 
     const head = mk('div', 'jd-grid')
-    for (let i = 1; i <= 7; i++) head.appendChild(mk('div', 'jd-wd', t('wd' + i)))
+    head.setAttribute('role', 'row')
+    for (let i = 1; i <= 7; i++) {
+      const wd = mk('div', 'jd-wd', t('wd' + i))
+      wd.setAttribute('role', 'columnheader')
+      wd.setAttribute('aria-label', t('wd' + i))
+      head.appendChild(wd)
+    }
     wrap.appendChild(head)
 
     const grid = mk('div', 'jd-grid')
+    grid.setAttribute('role', 'grid')
+    grid.setAttribute('aria-label', monthLabelOf(cursor))
     const cells = monthGrid(cursor)
     const tk = todayKey()
     let n = 0
@@ -873,6 +889,9 @@ function createCalendar(host) {
       const cell = mk('button', cls)
       cell.setAttribute('type', 'button')
       cell.setAttribute('title', k)
+      cell.setAttribute('aria-label', `${k}${k === tk ? ' · ' + t('today') : ''}${marked ? ' · ' + t('writtenDay') : ''}`)
+      if (k === tk) cell.setAttribute('aria-current', 'date')
+      if (marked) cell.setAttribute('data-journal-marked', 'true')
       cell.appendChild(mk('span', 'jd-num', String(Number(k.slice(8, 10)))))
       cell.appendChild(mk('span', marked ? 'jd-dot' : 'jd-spacer'))
       cell.addEventListener('click', () => {
@@ -883,7 +902,11 @@ function createCalendar(host) {
       grid.appendChild(cell)
     }
     wrap.appendChild(grid)
-    wrap.appendChild(mk('div', 'jd-foot', footText(n)))
+    const foot = mk('div', 'jd-foot', footText(n))
+    foot.setAttribute('role', 'status')
+    foot.setAttribute('aria-live', 'polite')
+    foot.setAttribute('aria-atomic', 'true')
+    wrap.appendChild(foot)
   }
   function refreshMarks() {
     loadMarks().then((s) => {

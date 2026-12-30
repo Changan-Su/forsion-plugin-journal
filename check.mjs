@@ -942,6 +942,13 @@ function MSGZH(k) { return PURE.MSG.zh[k] }
   A.ok(el.textContent.includes(MSGZH('countThisMonth').replace('{n}', '3')), '本月 3 天有日记')
   A.equal(byClass(el, 'jd-dot').length, 4, '窗口内有点的是 8-03 / 8-20 / 8-21 / 7-28 共 4 天(7-15 在窗口外)')
   A.equal(byClass(el, 'jd-cell').filter((c) => c.className.includes('today')).length, 1, '今天格恰好一个')
+  const todayCell = byClass(el, 'jd-cell').find((c) => c.attrs.title === '2026-08-21')
+  A.equal(todayCell.attrs['aria-current'], 'date', '今天格标出 aria-current=date')
+  A.ok(todayCell.attrs['aria-label'].includes(MSGZH('today')), '今天格有可访问名称')
+  const markedCell = byClass(el, 'jd-cell').find((c) => c.attrs.title === '2026-08-20')
+  A.ok(markedCell.attrs['aria-label'].includes(MSGZH('writtenDay')), '有日记的格子在可访问名称中说明已写')
+  A.equal(byClass(el, 'jd-month')[0].attrs['aria-live'], 'polite', '月份标题是 live region')
+  A.equal(byClass(el, 'jd-foot')[0].attrs.role, 'status', '日历统计是 status live region')
   // 点有日记的格子 → 零写
   const marked = byClass(el, 'jd-cell').find((c) => c.attrs.title === '2026-08-20')
   clickEl(marked)
